@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASHRAF EXAM PORTAL — Admin Dashboard</title>
+<style>
+:root{--navy:#14213d;--blue:#2457c5;--bg:#f3f6fb;--line:#dce3ef;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;background:var(--bg);color:#172033}
+header{background:var(--navy);color:white;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:21px;margin:0}header small{color:#d7e1f4}
+main{max-width:1100px;margin:24px auto;padding:0 16px}.notice{background:#fff7df;border:1px solid #f1d58a;padding:12px 14px;border-radius:10px;margin-bottom:18px;font-size:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 12px #1720330a}
+h2{font-size:18px;margin:0 0 14px}label{display:block;font-size:13px;font-weight:bold;margin:11px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}
+textarea{min-height:74px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;background:var(--blue);color:white;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer;margin-top:12px}
+button.secondary{background:#e8eef9;color:#1d3e82}button.danger{background:#b42318}button:disabled{opacity:.5;cursor:not-allowed}
+.muted{color:var(--muted);font-size:13px;line-height:1.5}.question{border:1px solid var(--line);padding:12px;border-radius:10px;margin:10px 0}
+.question strong{display:block;margin-bottom:7px}.tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#e8eef9;color:#244b9a}
+.exam-item{border-top:1px solid var(--line);padding:13px 0}.exam-item:first-child{border-top:0}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{margin-top:7px;font-size:12px;padding:8px 10px}
+#questionForm{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+footer{text-align:center;color:var(--muted);padding:28px 12px;font-size:12px}
+</style></head>
+<body>
+<header><div><h1>ASHRAF EXAM PORTAL</h1><small>Admin Dashboard · Phase 2 Prototype</small></div><span class="tag">LOCAL DEMO</span></header>
+<main>
+<div class="notice"><b>গুরুত্বপূর্ণ:</b> এটি এখনো আপনার laptop/browser-এ চলা demo admin panel। এখানে তৈরি exam এই browser-এর local storage-এ থাকবে। Public website-এ exam publish, secure admin login, online database ও result সংরক্ষণের জন্য পরের ধাপে backend লাগবে।</div>
+<div class="grid">
+<section class="panel">
+<h2>নতুন Exam তৈরি করুন</h2>
+<label>Exam Title</label><input id="title" placeholder="যেমন: BCS বাংলা সাহিত্য মডেল টেস্ট ১">
+<div class="row"><div><label>Category</label><select id="category"><option>BCS</option><option>Government Job</option><option>Bank Job</option><option>Academic</option><option>Science</option><option>English</option><option>General Knowledge</option><option>Custom</option></select></div>
+<div><label>সময় (মিনিট)</label><input id="duration" type="number" min="1" value="20"></div></div>
+<div class="row"><div><label>সঠিক উত্তরে</label><input id="positive" type="number" step="0.25" value="1"></div><div><label>ভুল উত্তরে</label><input id="negative" type="number" step="0.25" value="-0.5"></div></div>
+<button id="createBtn">Create Exam</button>
+<p class="muted">Exam তৈরি হলে নিচের তালিকায় দেখাবে। এরপর প্রশ্ন যোগ করতে পারবেন।</p>
+</section>
+<section class="panel">
+<h2>Bulk Question Import (CSV)</h2>
+<p class="muted">Excel-এ প্রশ্ন তৈরি করে CSV UTF-8 হিসেবে save করে এখানে upload করুন। প্রথম row-তে নিচের column name থাকতে হবে:</p>
+<code>question, option_a, option_b, option_c, option_d, answer</code>
+<label>CSV file</label><input id="csvFile" type="file" accept=".csv,text/csv">
+<button id="importBtn" class="secondary">Import CSV to Selected Exam</button>
+<p class="muted">Answer কলামে A/B/C/D লিখবেন। Import করার আগে নিচের তালিকা থেকে exam নির্বাচন করুন।</p>
+</section>
+</div>
+<section class="panel" style="margin-top:18px">
+<h2>আপনার Exams</h2><div id="examList"><p class="muted">এখনো কোনো exam তৈরি হয়নি।</p></div>
+</section>
+<section class="panel" id="editor" style="margin-top:18px;display:none">
+<h2 id="editorTitle">প্রশ্ন যোগ করুন</h2><div class="muted" id="examMeta"></div>
+<form id="questionForm">
+<label>Question</label><textarea id="qText" required placeholder="প্রশ্ন লিখুন"></textarea>
+<div class="row"><div><label>Option A</label><input id="optA" required></div><div><label>Option B</label><input id="optB" required></div><div><label>Option C</label><input id="optC" required></div><div><label>Option D</label><input id="optD" required></div></div>
+<label>Correct Answer</label><select id="answer"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+<button type="submit">Add Question</button><button type="button" class="secondary" id="closeEditor">Close</button>
+</form>
+<div id="questionList"></div>
+</section>
+</main><footer>ASHRAF EXAM PORTAL · Admin prototype · Data stays in this browser only</footer>
+<script>
+const KEY='ashraf_exam_portal_phase2_exams';
+let exams=JSON.parse(localStorage.getItem(KEY)||'[]'), selectedId=null;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(exams));render();}
+function render(){
+ const host=$('examList');
+ if(!exams.length){host.innerHTML='<p class="muted">এখনো কোনো exam তৈরি হয়নি।</p>';return;}
+ host.innerHTML=exams.map(e=>`<div class="exam-item"><div><b>${esc(e.title)}</b> <span class="tag">${esc(e.category)}</span> ${e.published?'<span class="tag">Published locally</span>':'<span class="tag">Draft</span>'}</div><div class="muted">${e.questions.length} questions · ${e.duration} min · +${e.positive} / ${e.negative}</div><div class="actions"><button onclick="editExam('${e.id}')">Manage Questions</button><button class="secondary" onclick="togglePublish('${e.id}')">${e.published?'Unpublish':'Publish'}</button><button class="danger" onclick="deleteExam('${e.id}')">Delete</button></div></div>`).join('');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('createBtn').onclick=()=>{
+ const title=$('title').value.trim();if(!title){alert('Exam title লিখুন।');return;}
+ const e={id:Date.now().toString(),title,category:$('category').value,duration:Math.max(1,+$('duration').value||20),positive:+$('positive').value,negative:+$('negative').value,questions:[],published:false};
+ exams.unshift(e);$('title').value='';save();editExam(e.id);
+};
+window.editExam=id=>{selectedId=id;const e=exams.find(x=>x.id===id);$('editor').style.display='block';$('editorTitle').textContent=e.title;$('examMeta').textContent=`${e.category} · ${e.duration} মিনিট · ${e.questions.length}টি প্রশ্ন`;$('questionForm').reset();renderQuestions();$('editor').scrollIntoView({behavior:'smooth'});};
+function renderQuestions(){const e=exams.find(x=>x.id===selectedId);if(!e)return;$('examMeta').textContent=`${e.category} · ${e.duration} মিনিট · ${e.questions.length}টি প্রশ্ন`;$('questionList').innerHTML=e.questions.map((q,i)=>`<div class="question"><strong>${i+1}. ${esc(q.question)}</strong><div class="muted">A. ${esc(q.options.A)} · B. ${esc(q.options.B)} · C. ${esc(q.options.C)} · D. ${esc(q.options.D)}<br>Correct: ${q.answer}</div><button class="danger" onclick="deleteQuestion(${i})">Remove</button></div>`).join('')||'<p class="muted">এখনো প্রশ্ন যোগ করা হয়নি।</p>';}
+$('questionForm').onsubmit=ev=>{ev.preventDefault();const e=exams.find(x=>x.id===selectedId);if(!e)return;e.questions.push({question:$('qText').value.trim(),options:{A:$('optA').value.trim(),B:$('optB').value.trim(),C:$('optC').value.trim(),D:$('optD').value.trim()},answer:$('answer').value});$('questionForm').reset();save();renderQuestions();};
+window.deleteQuestion=i=>{const e=exams.find(x=>x.id===selectedId);if(e&&confirm('প্রশ্নটি মুছবেন?')){e.questions.splice(i,1);save();renderQuestions();}};
+window.togglePublish=id=>{const e=exams.find(x=>x.id===id);if(!e)return;if(!e.published&&e.questions.length===0){alert('প্রথমে অন্তত একটি প্রশ্ন যোগ করুন।');return;}e.published=!e.published;save();};
+window.deleteExam=id=>{if(confirm('এই exam ও এর প্রশ্নগুলো মুছে ফেলবেন?')){exams=exams.filter(e=>e.id!==id);if(selectedId===id){selectedId=null;$('editor').style.display='none';}save();}};
+$('closeEditor').onclick=()=>{$('editor').style.display='none';selectedId=null;};
+function parseCSV(s){const rows=[];let row=[],v='',q=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'&&s[i+1]==='"'&&q){v+='"';i++;}else if(c==='"'){q=!q;}else if(c===','&&!q){row.push(v);v='';}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&s[i+1]==='\n')i++;row.push(v);if(row.some(x=>x.trim()))rows.push(row);row=[];v='';}else v+=c;}row.push(v);if(row.some(x=>x.trim()))rows.push(row);return rows;}
+$('importBtn').onclick=async()=>{
+ if(!selectedId){alert('আগে Manage Questions দিয়ে একটি exam select করুন।');return;}
+ const file=$('csvFile').files[0];if(!file){alert('CSV file নির্বাচন করুন।');return;}
+ const rows=parseCSV(await file.text());if(rows.length<2){alert('CSV-তে data পাওয়া যায়নি।');return;}
+ const headers=rows.shift().map(x=>x.trim().toLowerCase());const ix=k=>headers.indexOf(k);
+ const required=['question','option_a','option_b','option_c','option_d','answer'];
+ if(required.some(k=>ix(k)<0)){alert('CSV header ঠিক নেই। README-এর format দেখুন।');return;}
+ const target=exams.find(e=>e.id===selectedId);let added=0;
+ rows.forEach(r=>{const get=k=>(r[ix(k)]||'').trim();const ans=get('answer').toUpperCase();if(get('question')&&['A','B','C','D'].includes(ans)&&['option_a','option_b','option_c','option_d'].every(k=>get(k))){target.questions.push({question:get('question'),options:{A:get('option_a'),B:get('option_b'),C:get('option_c'),D:get('option_d')},answer:ans});added++;}});
+ save();renderQuestions();alert(`${added}টি প্রশ্ন import হয়েছে।`);
+};
+render();
+</script></body></html>
